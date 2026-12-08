@@ -142,6 +142,42 @@ function numOnly(el, maxLen){
 let addrSuggestList = [];
 let addrSelIdx = -1;
 let addrTimer = null;
+let googleAddrService = null;
+let googlePlacesService = null;
+
+function initGoogleAddrServices(){
+  if(!GOOGLE_MAPS_API_KEY || !window.google?.maps?.places) return false;
+  if(!googleAddrService) googleAddrService = new google.maps.places.AutocompleteService();
+  if(!googlePlacesService){
+    const holder = document.createElement('div');
+    googlePlacesService = new google.maps.places.PlacesService(holder);
+  }
+  return true;
+}
+
+function googlePlaceParts(place){
+  const parts = {};
+  (place.address_components||[]).forEach(c=>{
+    const t=c.types||[];
+    if(t.includes('street_number')) parts.number=c.long_name;
+    if(t.includes('route')) parts.route=c.long_name;
+    if(t.includes('subpremise')) parts.apt=c.long_name;
+    if(t.includes('locality') || (t.includes('postal_town')&&!parts.city)) parts.city=c.long_name;
+    if(t.includes('administrative_area_level_1')) parts.state=c.short_name||c.long_name;
+    if(t.includes('postal_code')) parts.zip=c.long_name;
+  });
+  return {kind:'google',label:place.formatted_address||'',address:[parts.number,parts.route].filter(Boolean).join(' '),city:parts.city||'',state:parts.state||'',zip:parts.zip||'',apt:parts.apt||'',place};
+}
+
+function requestGoogleAddr(q){
+  if(!initGoogleAddrServices()) return false;
+  googleAddrService.getPlacePredictions({input:q,types:['address'],componentRestrictions:{country:'us'},language:'en'},(predictions,status)=>{
+    if(status!==google.maps.places.PlacesServiceStatus.OK || !predictions?.length){ addrSuggestList=[]; renderAddrSuggest(); return; }
+    addrSuggestList=predictions.slice(0,7).map(p=>({kind:'google',label:p.description,placeId:p.place_id}));
+    renderAddrSuggest();
+  });
+  return true;
+}
 
 async function addrInput(el){
   const q = el.value.trim();
@@ -149,6 +185,8 @@ async function addrInput(el){
   if(q.length < 4){ box.style.display='none'; return; }
   clearTimeout(addrTimer);
   addrTimer = setTimeout(async()=>{
+
+    if(GOOGLE_MAPS_API_KEY && requestGoogleAddr(q)) return;
 
     // ── 1순위: Photon (Komoot) — 키 없음, 빠름, 미국 필터 ──
     try{
@@ -165,7 +203,7 @@ async function addrInput(el){
           const p = f.properties;
           const num  = p.housenumber||'';
           const road = p.street||p.name||'';
-          const city = p.city||p.county||'';
+          const city = p.city||p.town||p.village||'';
           const state= p.state||'';
           const zip  = p.postcode||'';
           return {
@@ -211,7 +249,7 @@ async function addrInput(el){
       addrSuggestList = data.map(d=>({
         label:   d.display_name,
         address: [d.address.house_number,d.address.road].filter(Boolean).join(' '),
-        city:    d.address.city||d.address.town||d.address.village||d.address.county||'',
+        city:    d.address.city||d.address.town||d.address.village||'',
         state:   d.address.state_code||d.address.state||'',
         zip:     d.address.postcode||'',
       }));
@@ -236,8 +274,18 @@ function renderAddrSuggest(){
 }
 
 function selectAddr(i){
-  const s = addrSuggestList[i];
+  const picked=addrSuggestList[i];
+  if(picked?.kind==='google' && picked.placeId && googlePlacesService){
+    googlePlacesService.getDetails({placeId:picked.placeId,fields:['address_components','formatted_address']},(place,status)=>{
+      if(status===google.maps.places.PlacesServiceStatus.OK && place){ addrSuggestList[i]=googlePlaceParts(place); selectAddr(i); }
+    });
+    return;
+  }
+  const s=picked;
+  if(!s) return;
   document.getElementById('f_address1').value = s.address || s.label.split(',')[0];
+  const aptEl=document.getElementById('apt');
+  if(aptEl && s.apt) aptEl.value=s.apt;
   if(s.city) document.getElementById('f_city').value = s.city;
   if(s.state){
     const st = s.state.length > 2

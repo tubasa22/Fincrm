@@ -400,6 +400,7 @@
           style="width:100%">
         <div id="addrSuggest" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--sur);border:1px solid var(--blue);border-radius:0 0 var(--rs) var(--rs);z-index:300;box-shadow:0 4px 12px rgba(0,0,0,.1);max-height:200px;overflow-y:auto"></div>
       </div>
+      <input id="apt" placeholder="Apt/Unit" autocomplete="address-line2" style="margin-top:6px;width:100%">
     </div>
     <div class="fgr" style="grid-template-columns:1fr 0.6fr 0.7fr">
       <div class="fg"><label>City</label><input id="f_city" placeholder="Los Angeles" oninput="titleCaseInput(this);toUpper(this)"></div>
@@ -635,6 +636,15 @@
 <!-- 구글 로그인 스크립트 -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="js/config.js"></script>
+<script>
+  // API 키가 설정된 경우에만 Google Places 라이브러리를 조건부 로드한다.
+  window.initGooglePlaces = function(){ window.googlePlacesReady = true; };
+  if(typeof GOOGLE_MAPS_API_KEY !== 'undefined' && GOOGLE_MAPS_API_KEY){
+    const s = document.createElement('script'); s.async = true; s.defer = true;
+    s.src = 'https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(GOOGLE_MAPS_API_KEY)+'&libraries=places&language=en&callback=initGooglePlaces';
+    document.head.appendChild(s);
+  }
+</script>
 <script src="js/auth.js"></script>
 <script src="js/features/demo.js"></script>
 <script src="js/main.js"></script>
