@@ -2,6 +2,8 @@ const CLIENT_ID = '12663377588-v7o614l1aomfis8f0n5uniom9o7pk7vs.apps.googleuserc
 const MAIN_ID   = '1a3ZAr3_ZB2ySPEAZDuvjS2mwPY3fdOBZBn0freXZ9tM';
 const DETAIL_ID = '1ld2vqccy4e7o9QKsOxCDMa5cIR0uxzutQ1R52Sdk0yM';
 const SCOPES    = 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive';
+// Google Cloud Console에서 발급 후 여기에 입력
+const GOOGLE_MAPS_API_KEY = 'AIzaSyBpf0HpicC1BzMTqi7x2iqix2gaVRk304o';
 
 let accessToken = '';
 let tokenExpiry  = 0;

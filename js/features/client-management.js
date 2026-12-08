@@ -110,6 +110,8 @@ function openAddClient(){
   document.getElementById('f_dob').value='';
   document.getElementById('f_next').value='';
   document.getElementById('f_prod').value='';
+  const aptEl = document.getElementById('apt');
+  if(aptEl) aptEl.value='';
   const pdpEl = document.getElementById('f_pdp_prod');
   if(pdpEl) pdpEl.value = '';
   const pdpWrap = document.getElementById('pdpProdWrap');
@@ -139,6 +141,8 @@ function openEditClient(rowIdx){
   document.getElementById('f_mname').value=c.mname;
   document.getElementById('f_lname').value=c.lname;
   document.getElementById('f_address1').value=c.address1;
+  const aptEl = document.getElementById('apt');
+  if(aptEl) aptEl.value=''; // Apt/Unit은 아직 시트 저장 컬럼이 없어 초기화만 함
   document.getElementById('f_city').value=c.city;
   document.getElementById('f_zip').value=c.zip;
   document.getElementById('f_phone').value=c.phone;
