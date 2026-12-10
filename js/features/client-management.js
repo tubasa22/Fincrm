@@ -322,6 +322,13 @@ async function saveClient(){
     autoNo = await getNextClientNo();
   }
 
+  const baseAddress=document.getElementById('f_address1').value.trim();
+  const aptValue=(document.getElementById('apt')?.value||'').trim().toUpperCase();
+  const aptPart=aptValue ? (/^(APT|UNIT|#|STE)\b/i.test(aptValue) ? aptValue : 'APT '+aptValue) : '';
+  const addressValue=aptPart && !baseAddress.toUpperCase().includes(aptPart.toUpperCase())
+    ? (baseAddress+' '+aptPart).trim()
+    : baseAddress;
+
   // A~O 컬럼 순서: no, fname, mname, lname, email, address1, city, zip, phone, plan, prod, memo, ref, (N=에이전트 빈칸), (O=durl 빈칸)
   // A=No  B=First  C=Middle  D=Last   E=Email   F=Address  G=City  H=Zip
   // I=State  J=DOB  K=NextContact  L=Phone1  M=Phone2
@@ -330,7 +337,7 @@ async function saveClient(){
     autoNo,
     fnameClean, mname, lnameClean,
     document.getElementById('f_email').value.trim(),                // E
-    document.getElementById('f_address1').value.trim(),             // F
+    addressValue,                                                   // F (주소 + Apt/Unit)
     document.getElementById('f_city').value.trim(),                 // G
     document.getElementById('f_zip').value.trim(),                  // H
     document.getElementById('f_state').value.trim().toUpperCase(),  // I
@@ -520,6 +527,8 @@ async function saveClient(){
     }
 
     if(piVals && planInfoSaveSucceeded) setMedListState(piVals[0][7]);
+    const savedAptEl=document.getElementById('apt');
+    if(savedAptEl) savedAptEl.value='';
     closeOv('clientModal');
     renderAll();
     if(renameBlockedByOldNameDuplicate){
