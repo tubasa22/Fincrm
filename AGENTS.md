@@ -56,7 +56,6 @@
 
 | 이슈 | 위치 | 비고 |
 |---|---|---|
-| Apt/Unit 저장 컬럼 미정 | 메인 시트 A:U 및 고객 입력 화면 | Apt/Unit 입력칸은 추가했지만 기존 메인 시트 A:U에 전용 컬럼이 없어 현재는 저장·불러오기를 연결하지 않음. 컬럼 확장은 별도 작업 필요 |
 | Google Places API 실사용 검증 | `js/config.js`, 주소 입력 화면 | 신규 Places API 후보·상세 조회와 비용·키 제한을 실제 환경에서 확인 필요 |
 | PlanInfo 밀린 행 수동 정리 | 실제 PlanInfo 시트 210~211행 | 김 성호 신규 저장 때 H:I로 밀린 값을 수동 정리하고 Medicare·PCP 정보를 수정 화면에서 다시 입력해야 함 |
 | 기존 DD/MM DOB 데이터 복구 | 실제 메인 시트 J열 | 일/월/연 글자 DOB 약 33건은 별도 수식으로 복구 필요 |
@@ -89,6 +88,7 @@
 
 | 날짜 | 작업 내용 | 변경된 파일 | 후속 작업 |
 |---|---|---|---|
+| 2026-12-09 | Apt/Unit 전용 열 없이 저장 시 주소 열에 `APT ...`를 결합하고, 중복 결합을 막으며 저장 성공 후 입력칸을 초기화하도록 연동 | `js/features/client-management.js`, `README.md`, `AGENTS.md` | 실제 신규·수정 저장 후 주소 표시와 기존 주소의 Apt 중복 방지 확인 |
 | 2026-12-07 | 구형 AutocompleteService·PlacesService를 신규 Places API의 `AutocompleteSuggestion`·`Place.fetchFields()`로 교체하고 SDK를 weekly 버전으로 로드, Google 요청 실패 시 기존 주소 API 폴백 유지 | `index.html`, `js/utils/ui-and-onboarding.js`, `README.md`, `AGENTS.md` | 실제 Google 후보·상세 주소 선택 및 API 키 제한 검증 |
 | 2026-12-07 | Google Places Autocomplete를 조건부 도입하고 API 키가 없을 때 기존 Photon·Census·Nominatim 폴백을 유지, 미국 주소 제한·주소 유형·영어 설정과 Apt/Unit UI를 추가하고 county의 City 대체를 제거 | `index.html`, `js/config.js`, `js/utils/ui-and-onboarding.js`, `js/features/client-management.js`, `README.md`, `AGENTS.md` | API 키 입력 후 실제 후보·상세 주소 검증; Apt/Unit 저장 컬럼 별도 결정 |
 | 2026-11-18 | PlanInfo 신규 저장에서 `values.append`를 제거하고 A열 마지막 데이터 다음 행의 A:I를 직접 갱신한 뒤 저장 이름을 재검증하도록 수정 | `js/features/client-management.js`, `README.md`, `AGENTS.md` | PlanInfo 210~211행 수동 정리; 김 성호 Medicare·PCP 정보 재입력; 실제 신규 D-SNP 저장 검증 |

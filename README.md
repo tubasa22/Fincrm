@@ -19,6 +19,7 @@
 ## 현재 상태 / 최근 업데이트
 
 - 주소 자동완성: Google Places Autocomplete Data API(신규 Places API)를 API 키가 설정된 경우에 사용하고, 키가 없거나 요청이 실패하면 기존 Photon·Census·Nominatim 폴백을 유지합니다. 미국 주소 제한과 City·State·ZIP·Apt/Unit 자동 입력을 지원합니다.
+- Apt/Unit: 전용 시트 열을 추가하지 않고 주소 열에 `APT ...` 형식으로 합쳐 저장하며, 저장 성공 후 입력칸을 비웁니다.
 - PlanInfo 신규 저장: 표 범위 자동 감지에 의존하지 않고 다음 행의 A~I열에 직접 기록한 뒤 고객 이름을 재검증해 Medicare·PCP 정보의 열 밀림을 방지합니다.
 - DOB 해석: 생년월일을 MM/DD/YYYY 기준으로 일관되게 표시·검증하며, 첫 숫자가 12를 초과하는 기존 DD/MM/YYYY 값만 예외적으로 읽습니다.
 - 고객 이름 변경: 수정 저장 시 Drive 서류 폴더, 약·PCP 정보, 상담 이력의 이름을 함께 갱신하고 기존 상세 URL을 보존하며, 옛 이름의 동명이인이 남아 있으면 자동 이동을 중단합니다.
